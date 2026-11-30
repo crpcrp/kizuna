@@ -39,6 +39,9 @@ CREATE INDEX IF NOT EXISTS idx_terms_expression ON terms (expression)`
 const CREATE_TERMS_READING_INDEX = `
 CREATE INDEX IF NOT EXISTS idx_terms_reading ON terms (reading)`
 
+const CREATE_TERMS_SEQUENCE_INDEX = `
+CREATE INDEX IF NOT EXISTS idx_terms_dict_sequence ON terms (dict_id, sequence)`
+
 // Pitch entries can have multiple drop positions, stored as a JSON integer array
 // in pitch_positions; value/display remain reserved for frequency data.
 const CREATE_TERM_META_TABLE = `
@@ -62,6 +65,7 @@ const SCHEMA_STATEMENTS = [
   CREATE_TERM_META_TABLE,
   CREATE_TERMS_EXPRESSION_INDEX,
   CREATE_TERMS_READING_INDEX,
+  CREATE_TERMS_SEQUENCE_INDEX,
   CREATE_TERM_META_EXPRESSION_INDEX
 ]
 

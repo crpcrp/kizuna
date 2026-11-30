@@ -9,7 +9,8 @@ const LEMMA_CHUNK_SIZE = 500
  * Maps each lemma to the other spellings of its dictionary entry (e.g. お主 →
  * 御主), joined by a shared sequence number and reading. A lemma that belongs to
  * several entries of one dictionary (e.g. kana かける) is ambiguous there and
- * gets no variants from it.
+ * gets no variants from it. Rows without a reading (JMnedict names) say
+ * nothing about shared spellings and are skipped.
  */
 export function spellingVariants(db: VariantsDb, lemmas: string[]): Record<string, string[]> {
   const result: Record<string, string[]> = {}
@@ -22,8 +23,9 @@ export function spellingVariants(db: VariantsDb, lemmas: string[]): Record<strin
                 v.expression AS variant
          FROM terms t
          JOIN dictionaries d ON d.id = t.dict_id AND d.enabled = 1
-         JOIN terms v ON v.reading = t.reading AND v.dict_id = t.dict_id AND v.sequence = t.sequence
-         WHERE t.expression IN (${batch.map(() => '?').join(', ')}) AND t.sequence > 0`
+         JOIN terms v ON v.dict_id = t.dict_id AND v.sequence = t.sequence AND v.reading = t.reading
+         WHERE t.expression IN (${batch.map(() => '?').join(', ')})
+           AND t.sequence > 0 AND t.reading <> ''`
       )
       .all(...batch) as Array<{ lemma: string; dictId: number; sequence: number; variant: string }>
 
