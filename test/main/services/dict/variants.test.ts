@@ -59,4 +59,13 @@ describe('spellingVariants', () => {
 
     expect(spellingVariants(db, ['甲', 'お主'])).toEqual({})
   })
+
+  it('ignores rows without a reading', () => {
+    const db = dbWith([
+      ['人', '', 443675],
+      ['仁', '', 443675]
+    ])
+
+    expect(spellingVariants(db, ['人'])).toEqual({})
+  })
 })
