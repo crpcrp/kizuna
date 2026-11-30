@@ -130,4 +130,21 @@ describe('initSchema', () => {
 
     db.close()
   })
+
+  it('keeps per-dictionary expression and reading lookups on their own indexes', () => {
+    const db = new Database(':memory:')
+    initSchema(db)
+    db.exec('CREATE INDEX idx_terms_dict_sequence ON terms (dict_id, sequence)')
+    initSchema(db)
+
+    expect(indexNames(db)).not.toContain('idx_terms_dict_sequence')
+    for (const column of ['expression', 'reading']) {
+      const plan = db
+        .prepare(`EXPLAIN QUERY PLAN SELECT * FROM terms WHERE dict_id = ? AND ${column} = ?`)
+        .all(1, 'x') as Array<{ detail: string }>
+      expect(plan.map((row) => row.detail).join(' ')).toContain(`idx_terms_${column}`)
+    }
+
+    db.close()
+  })
 })
