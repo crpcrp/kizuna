@@ -38,10 +38,10 @@ function makeService(
 }
 
 describe('createJimakuSettingsService', () => {
-  it('stores a trimmed key encrypted and exposes only public status', () => {
+  it('stores a trimmed key encrypted and exposes only public status', async () => {
     const { io, settings, service } = makeService()
 
-    expect(service.setApiKey('  secret-token  ')).toEqual({
+    expect(await service.setApiKey('  secret-token  ')).toEqual({
       configured: true,
       secretStorageAvailable: true,
       testOutcome: { status: 'notTested' }
@@ -56,10 +56,10 @@ describe('createJimakuSettingsService', () => {
     expect(reopened.service.getStatus().configured).toBe(true)
   })
 
-  it('reports unavailable storage honestly and still follows the existing fallback', () => {
+  it('reports unavailable storage honestly and still follows the existing fallback', async () => {
     const { service } = makeService(makeClient(), { codec: identityCodec })
 
-    service.setApiKey('secret-token')
+    await service.setApiKey('secret-token')
 
     expect(service.getStatus()).toEqual({
       configured: true,
@@ -74,7 +74,7 @@ describe('createJimakuSettingsService', () => {
     expect(missing.service.getStatus().configured).toBe(false)
 
     const corruptCodec = {
-      encrypt: (value: string) => value,
+      encrypt: async (value: string) => value,
       decrypt: () => {
         throw new Error('decrypt failed')
       },
@@ -96,20 +96,20 @@ describe('createJimakuSettingsService', () => {
     })
   })
 
-  it('validates keys, clears empty input, and preserves unrelated settings', () => {
+  it('validates keys, clears empty input, and preserves unrelated settings', async () => {
     const { settings, service } = makeService()
     settings.set({ translation: { azureSubscriptionKeyEnc: 'azure', azureRegion: 'eastus' } })
 
     expect(() => service.setApiKey(`before\u0000after`)).toThrow('Invalid Jimaku API key.')
     expect(() => service.setApiKey('x'.repeat(4097))).toThrow('Invalid Jimaku API key.')
-    expect(service.setApiKey('  ')).toEqual({
+    expect(await service.setApiKey('  ')).toEqual({
       configured: false,
       secretStorageAvailable: true,
       testOutcome: { status: 'notTested' }
     })
 
-    service.setApiKey('key')
-    expect(service.setApiKey('   ')).toMatchObject({ configured: false })
+    await service.setApiKey('key')
+    expect(await service.setApiKey('   ')).toMatchObject({ configured: false })
     expect(settings.get().translation).toEqual({
       azureSubscriptionKeyEnc: 'azure',
       azureRegion: 'eastus'
@@ -122,7 +122,7 @@ describe('createJimakuSettingsService', () => {
     const { service } = makeService(client)
 
     expect(client.searchEntries).not.toHaveBeenCalled()
-    service.setApiKey('key')
+    await service.setApiKey('key')
     expect(client.searchEntries).not.toHaveBeenCalled()
 
     await expect(service.testConnection()).resolves.toEqual({
@@ -146,7 +146,7 @@ describe('createJimakuSettingsService', () => {
       }
     })
     const { service } = makeService(client)
-    service.setApiKey('secret-token')
+    await service.setApiKey('secret-token')
 
     await expect(service.testConnection()).resolves.toEqual({
       configured: true,
@@ -161,7 +161,7 @@ describe('createJimakuSettingsService', () => {
     const throwing = makeClient()
     throwing.searchEntries.mockRejectedValueOnce(new Error('secret-token response body'))
     const throwingService = makeService(throwing).service
-    throwingService.setApiKey('secret-token')
+    await throwingService.setApiKey('secret-token')
     await expect(throwingService.testConnection()).resolves.toMatchObject({
       testOutcome: { status: 'error', error: { code: 'network' } }
     })
@@ -190,14 +190,14 @@ describe('createJimakuSettingsService', () => {
       })
     }
     const { service } = makeService(client)
-    service.setApiKey('key-a')
+    await service.setApiKey('key-a')
     const listener = vi.fn()
     service.onConfigChange(listener)
     const oldTest = service.testConnection()
 
     expect(signal).toBeInstanceOf(AbortSignal)
 
-    const afterReplace = service.setApiKey('key-b')
+    const afterReplace = await service.setApiKey('key-b')
     expect(listener).toHaveBeenCalledOnce()
     expect(signal?.aborted).toBe(true)
     expect(afterReplace.testOutcome).toEqual({ status: 'notTested' })
@@ -217,10 +217,10 @@ describe('createJimakuSettingsService', () => {
       })
     }
     const { service } = makeService(client)
-    service.setApiKey('key-a')
+    await service.setApiKey('key-a')
     const oldTest = service.testConnection()
 
-    expect(service.setApiKey('  key-a  ')).toEqual({
+    expect(await service.setApiKey('  key-a  ')).toEqual({
       configured: true,
       secretStorageAvailable: true,
       testOutcome: { status: 'notTested' }
@@ -301,12 +301,12 @@ describe('createJimakuSettingsService', () => {
     ).toThrow('Invalid Jimaku folder hint.')
   })
 
-  it('clears one season hint without touching credentials or another hint', () => {
+  it('clears one season hint without touching credentials or another hint', async () => {
     const { service } = makeService(makeClient(), {
       pathOptions: { platform: 'posix' },
       now: () => 30
     })
-    service.setApiKey('key')
+    await service.setApiKey('key')
     service.setFolderHint('/media/Show/Show S01E01.mkv', {
       entryId: 1,
       name: 'Show one',
@@ -326,7 +326,7 @@ describe('createJimakuSettingsService', () => {
     expect(service.getStatus().configured).toBe(true)
   })
 
-  it('keeps the key configured when the settings write fails', () => {
+  it('keeps the key configured when the settings write fails', async () => {
     const settings = createSettingsStore(
       {
         read: () => undefined,
@@ -342,7 +342,7 @@ describe('createJimakuSettingsService', () => {
       client: makeClient()
     })
 
-    expect(service.setApiKey('secret-token').configured).toBe(true)
+    expect((await service.setApiKey('secret-token')).configured).toBe(true)
     expect(settings.hasPendingWrite()).toBe(true)
   })
 })

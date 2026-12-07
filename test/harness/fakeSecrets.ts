@@ -1,23 +1,26 @@
 // A reversing "encryption": encrypt reverses the string, decrypt reverses it
 // back. Cheap to assert round-trips without touching Electron's safeStorage.
 
-import type { SecretCodec } from '../../src/main/services/secrets'
+import type { AsyncSafeStorage, SecretCodec } from '../../src/main/services/secrets'
+
+const reverse = (s: string): string => [...s].reverse().join('')
 
 export const reversingCodec: SecretCodec = {
-  encrypt: (plain) => [...plain].reverse().join(''),
-  decrypt: (blob) => [...blob].reverse().join(''),
+  encrypt: async (plain) => reverse(plain),
+  decrypt: reverse,
   isAvailable: () => true
 }
 
 /** Fake `safeStorage`-shaped object for exercising `createSafeStorageCodec`. */
-export function fakeSafeStorage(opts: { available: boolean }): {
-  isEncryptionAvailable(): boolean
-  encryptString(s: string): Buffer
-  decryptString(b: Buffer): string
-} {
+export function fakeSafeStorage(opts: { available: boolean }): AsyncSafeStorage {
   return {
-    isEncryptionAvailable: () => opts.available,
-    encryptString: (s: string) => Buffer.from([...s].reverse().join(''), 'utf-8'),
-    decryptString: (b: Buffer) => [...b.toString('utf-8')].reverse().join('')
+    isAsyncEncryptionAvailable: async () => opts.available,
+    encryptStringAsync: async (s) => Buffer.from(reverse(s), 'utf-8'),
+    decryptStringAsync: async (b) => ({ result: reverse(b.toString('utf-8')) })
   }
+}
+
+/** Base64 blob that `fakeSafeStorage` decrypts to `plain`. */
+export function fakeBlob(plain: string): string {
+  return Buffer.from(reverse(plain), 'utf-8').toString('base64')
 }

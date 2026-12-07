@@ -108,7 +108,10 @@ const launchPathBuffer = createLaunchPathBuffer(
  * stores, the updater (before the window, which it later reveals), the
  * per-feature IPC bridges, and finally the window with its player and Game OCR.
  */
-function bootstrap(lifecycle: AppLifecycleCoordinator, hasLaunchPath: boolean): AppRuntime {
+async function bootstrap(
+  lifecycle: AppLifecycleCoordinator,
+  hasLaunchPath: boolean
+): Promise<AppRuntime> {
   const paths = resolveAppPaths({
     userData: app.getPath('userData'),
     temp: app.getPath('temp'),
@@ -126,10 +129,16 @@ function bootstrap(lifecycle: AppLifecycleCoordinator, hasLaunchPath: boolean): 
   const userUnidic = createUserUnidicManager({ userDataDir: paths.userData, shell })
   const historyStore = createAppMediaHistoryStore(paths)
   const settings = createSettingsStore(createSettingsFile(paths.settingsFile))
+  const stored = settings.get()
+  const secrets = await createSafeStorageCodec(safeStorage, [
+    stored.jimaku.apiKeyEnc,
+    stored.knowledge.wanikaniTokenEnc,
+    stored.translation.azureSubscriptionKeyEnc
+  ])
   const deps: BootstrapDeps = {
     ipcMain,
     settings,
-    secrets: createSafeStorageCodec(safeStorage),
+    secrets,
     paths,
     sendToMain
   }
@@ -223,7 +232,7 @@ if (!gotSingleInstanceLock) {
     startupProbe.mark('renderer')
   })
 
-  app.whenReady().then(() => {
+  app.whenReady().then(async () => {
     session.defaultSession.setPermissionRequestHandler(
       (_webContents, permission, callback, details) =>
         callback(
@@ -242,7 +251,7 @@ if (!gotSingleInstanceLock) {
       screen,
       () => void runtime?.mediaHistory.flush()
     )
-    runtime = bootstrap(lifecycle, initialLaunchPath !== undefined)
+    runtime = await bootstrap(lifecycle, initialLaunchPath !== undefined)
   })
 
   app.on('before-quit', lifecycle.handleBeforeQuit)

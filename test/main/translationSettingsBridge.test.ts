@@ -18,7 +18,7 @@ describe('registerTranslationSettingsBridge', () => {
       const event: FakeEvent = { senderId: 1 }
       const service = {
         getSettings: vi.fn(() => PUBLIC_SETTINGS),
-        setSettings: vi.fn(() => PUBLIC_SETTINGS)
+        setSettings: vi.fn(async () => PUBLIC_SETTINGS)
       }
       registerTranslationSettingsBridge(ipc, service)
 
