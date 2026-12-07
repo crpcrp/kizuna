@@ -6,7 +6,7 @@ import { expect, optional } from './ipcValidation'
 
 export interface TranslationSettingsServiceLike {
   getSettings(): PublicTranslationSettings
-  setSettings(patch: TranslationSettingsPatch): PublicTranslationSettings
+  setSettings(patch: TranslationSettingsPatch): Promise<PublicTranslationSettings>
 }
 
 const PATCH_KEYS = ['azureSubscriptionKey', 'azureRegion']

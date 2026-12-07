@@ -282,13 +282,14 @@ export function createKnowledgeService(deps: CreateKnowledgeServiceDeps) {
   async function setSettings(
     patch: Partial<KnowledgeSettings> & { wanikaniToken?: string }
   ): Promise<PublicKnowledgeSettings> {
-    const current = settings.get().knowledge
     const { wanikaniToken, ...rest } = patch
+    const encodedToken =
+      wanikaniToken === undefined ? undefined : await encodeSecret(secrets, wanikaniToken)
+    const current = settings.get().knowledge
     const tokenChanged =
       wanikaniToken !== undefined &&
       readSecret(secrets, current.wanikaniTokenEnc) !== wanikaniToken.trim()
-    const wanikaniTokenEnc =
-      wanikaniToken === undefined ? current.wanikaniTokenEnc : encodeSecret(secrets, wanikaniToken)
+    const wanikaniTokenEnc = encodedToken ?? current.wanikaniTokenEnc
     settings.set({ knowledge: { ...current, ...rest, wanikaniTokenEnc } })
     if (tokenChanged) {
       wanikaniGeneration++

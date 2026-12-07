@@ -30,8 +30,8 @@ const CONTROL_CHARACTER = /[\u0000-\u001f\u007f-\u009f]/u
 
 export interface JimakuSettingsService {
   getStatus(): JimakuSettingsStatus
-  setApiKey(value: string): JimakuSettingsStatus
-  clearApiKey(): JimakuSettingsStatus
+  setApiKey(value: string): Promise<JimakuSettingsStatus>
+  clearApiKey(): Promise<JimakuSettingsStatus>
   testConnection(): Promise<JimakuSettingsStatus>
   getFolderHint(mediaPath: string, season?: number): JimakuFolderHint | undefined
   setFolderHint(mediaPath: string, hint: JimakuFolderHintInput): JimakuFolderHint
@@ -106,7 +106,7 @@ export function createJimakuSettingsService(
     }
   }
 
-  function saveApiKey(apiKey: string): JimakuSettingsStatus {
+  async function saveApiKey(apiKey: string): Promise<JimakuSettingsStatus> {
     const currentApiKey = readApiKey()
     const currentEncoded = storedValue()
     if (apiKey === currentApiKey && (apiKey !== '' || currentEncoded === '')) {
@@ -115,7 +115,7 @@ export function createJimakuSettingsService(
 
     let encoded = ''
     try {
-      encoded = encodeSecret(deps.secrets, apiKey)
+      encoded = await encodeSecret(deps.secrets, apiKey)
       if (apiKey !== '' && (typeof encoded !== 'string' || encoded === '')) throw new Error()
       const current = deps.settings.get().jimaku
       deps.settings.set({ jimaku: { ...current, apiKeyEnc: encoded } })
@@ -224,10 +224,10 @@ export function createJimakuSettingsService(
 
   return {
     getStatus: publicStatus,
-    setApiKey(value: string): JimakuSettingsStatus {
+    setApiKey(value: string): Promise<JimakuSettingsStatus> {
       return saveApiKey(normalizeApiKey(value))
     },
-    clearApiKey(): JimakuSettingsStatus {
+    clearApiKey(): Promise<JimakuSettingsStatus> {
       return saveApiKey('')
     },
     testConnection,

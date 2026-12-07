@@ -9,8 +9,8 @@ import { isRecord } from '../shared/guards'
 
 export interface JimakuSettingsServiceLike {
   getStatus(): JimakuSettingsStatus
-  setApiKey(value: string): JimakuSettingsStatus
-  clearApiKey(): JimakuSettingsStatus
+  setApiKey(value: string): Promise<JimakuSettingsStatus>
+  clearApiKey(): Promise<JimakuSettingsStatus>
   testConnection(): Promise<JimakuSettingsStatus>
   getFolderHint(mediaPath: string, season?: number): JimakuFolderHint | undefined
   setFolderHint(mediaPath: string, hint: JimakuFolderHintInput): JimakuFolderHint

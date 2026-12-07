@@ -7,7 +7,7 @@ import type { SettingsStore } from '../settings'
 
 export interface TranslationSettingsService {
   getSettings(): PublicTranslationSettings
-  setSettings(patch: TranslationSettingsPatch): PublicTranslationSettings
+  setSettings(patch: TranslationSettingsPatch): Promise<PublicTranslationSettings>
   getAzureSubscriptionKey(): string
   getAzureRegion(): string
 }
@@ -34,20 +34,21 @@ export function createTranslationSettingsService(
   return {
     getSettings,
 
-    setSettings(patch: TranslationSettingsPatch): PublicTranslationSettings {
+    async setSettings(patch: TranslationSettingsPatch): Promise<PublicTranslationSettings> {
       if (patch.azureSubscriptionKey === undefined && patch.azureRegion === undefined) {
         return getSettings()
       }
 
-      const current = deps.settings.get().translation
       try {
+        const encodedKey =
+          patch.azureSubscriptionKey === undefined
+            ? undefined
+            : await encodeSecret(deps.secrets, patch.azureSubscriptionKey)
+        const current = deps.settings.get().translation
         deps.settings.set({
           translation: {
             ...current,
-            azureSubscriptionKeyEnc:
-              patch.azureSubscriptionKey === undefined
-                ? current.azureSubscriptionKeyEnc
-                : encodeSecret(deps.secrets, patch.azureSubscriptionKey),
+            azureSubscriptionKeyEnc: encodedKey ?? current.azureSubscriptionKeyEnc,
             azureRegion: patch.azureRegion?.trim() ?? current.azureRegion
           }
         })
