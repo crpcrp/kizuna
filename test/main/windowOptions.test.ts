@@ -66,13 +66,14 @@ describe('applyNavigationGuards', () => {
 })
 
 describe('allowPermissionRequest', () => {
-  it('allows video-only media capture for Game OCR', () => {
-    expect(allowPermissionRequest('media', ['video'])).toBe(true)
-    expect(allowPermissionRequest('media', [])).toBe(true)
+  it('allows the video-only desktop capture Game OCR requests', () => {
+    expect(allowPermissionRequest('display-capture', ['video'])).toBe(true)
   })
 
-  it('denies microphone access and every other permission', () => {
-    expect(allowPermissionRequest('media', ['audio', 'video'])).toBe(false)
+  it('denies audio capture, camera/microphone, and every other permission', () => {
+    expect(allowPermissionRequest('display-capture', ['audio', 'video'])).toBe(false)
+    expect(allowPermissionRequest('media', ['video'])).toBe(false)
+    expect(allowPermissionRequest('media', ['audio'])).toBe(false)
     expect(allowPermissionRequest('notifications', undefined)).toBe(false)
     expect(allowPermissionRequest('geolocation', undefined)).toBe(false)
     expect(allowPermissionRequest('openExternal', undefined)).toBe(false)

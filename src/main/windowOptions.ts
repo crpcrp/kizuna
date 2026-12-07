@@ -93,12 +93,12 @@ export function applyNavigationGuards(webContents: NavigationGuardTarget): void 
 }
 
 // Electron grants every permission by default. Game OCR's desktop capture is
-// the only one the app uses, so microphone, notifications, geolocation, etc. stay denied.
+// the only one the app uses; Electron requests it as 'display-capture', not 'media'.
 export function allowPermissionRequest(
   permission: string,
   mediaTypes: readonly string[] | undefined
 ): boolean {
-  return permission === 'media' && !mediaTypes?.includes('audio')
+  return permission === 'display-capture' && !mediaTypes?.includes('audio')
 }
 
 export interface InputGuardTarget {
