@@ -33,6 +33,7 @@ CREATE TABLE term_meta (
 );
 CREATE INDEX idx_terms_expression ON terms (expression);
 CREATE INDEX idx_terms_reading ON terms (reading);
+CREATE INDEX idx_terms_sequence ON terms (sequence);
 CREATE INDEX idx_term_meta_expr ON term_meta (dict_id, expression);
 INSERT INTO dictionaries (id, title, revision, schema_version, styles_css) VALUES (1, 'JMdict', 'r1', 4, NULL);
 INSERT INTO terms (id, dict_id, expression, reading, glossary, glossary_json) VALUES (1, 1, '猫', 'ねこ', 'cat', '["cat"]');
