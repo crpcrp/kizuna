@@ -64,7 +64,8 @@
   "overrides": {
     "global-agent": "^4.1.3",
     "minimatch@9": "^11.0.11",
-    "minimatch@10": "^11.0.11"
+    "minimatch@10": "^11.0.11",
+    "tar": "^8.1.5"
   },
   "dependencies": {
     "better-sqlite3": "^13.2.0",
