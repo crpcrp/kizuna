@@ -27,7 +27,7 @@
     "notices": "node scripts/generate-notices.mjs",
     "test": "node scripts/run-tests.mjs",
     "test:watch": "node scripts/run-tests.mjs watch",
-    "postinstall": "install-electron && electron-rebuild -f -w better-sqlite3",
+    "postinstall": "install-electron && node scripts/patch-node-gyp.mjs && electron-rebuild -f -w better-sqlite3",
     "dist": "npm run notices && electron-vite build && electron-builder --win nsis --publish never",
     "dist:linux": "npm run notices && electron-vite build && electron-builder --linux AppImage deb --x64 --publish never",
     "smoke:linux": "node scripts/smoke-linux-package.mjs"
